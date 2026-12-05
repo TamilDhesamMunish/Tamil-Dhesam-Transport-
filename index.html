@@ -100,7 +100,6 @@ main{max-width:760px;margin:auto;padding:14px}
 .btn-green{background:var(--green);color:#fff}
 .btn-blue{background:var(--blue);color:#fff}
 .btn-light{background:#e2e8f0;color:var(--ink);flex:0.45}
-
 /* TRIP LIST CARDS */
 .search-input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;font-size:14px;margin-bottom:12px;background:#fff}
 .trip-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.02)}
@@ -302,7 +301,6 @@ main{max-width:760px;margin:auto;padding:14px}
     <input type="text" id="tripSearch" class="search-input" placeholder="🔍 Search Party, Transport, Vehicle No, Route, LRN..." oninput="renderTripsList()">
     <div id="tripsListContainer"></div>
   </section>
-
   <!-- ==================== 3. ADD / EDIT TRIP FORM ==================== -->
   <section id="view-form" class="hidden">
     <div class="sub-header">
@@ -374,397 +372,196 @@ main{max-width:760px;margin:auto;padding:14px}
         <div class="grid-2">
           <div class="field">
             <label>Customer Address (For Invoice - Optional)</label>
-            <input type="text" id="customerAddress" placeholder="Street, City, State, PIN">
+            <input type="text" id="customerAddress" placeholder="City / State">
           </div>
           <div class="field">
-            <label>Customer GST No (For Invoice - Optional)</label>
-            <input type="text" id="customerGst" placeholder="Ex: 33AABCU9603R1ZM" style="text-transform:uppercase">
+            <label>Material / Goods (Optional)</label>
+            <input type="text" id="goodsType" placeholder="Ex: Machinery / Boxes">
           </div>
         </div>
 
-        <div class="sec-lbl">2. KM & Diesel (Direct Entry Supported)</div>
+        <div class="sec-lbl">2. KM & Diesel Mileage</div>
+        <div class="grid-3">
+          <div class="field"><label>Start KM</label><input type="number" id="startKm" oninput="calcTrip()"></div>
+          <div class="field"><label>End KM</label><input type="number" id="endKm" oninput="calcTrip()"></div>
+          <div class="field"><label>Total KM</label><input type="number" id="totalKm" class="auto-box" readonly></div>
+        </div>
+        <div class="grid-3">
+          <div class="field"><label>Diesel Liters</label><input type="number" step="0.01" id="dieselLiters" oninput="calcTrip()"></div>
+          <div class="field"><label>Diesel செலவு (₹)</label><input type="number" id="dieselCost" oninput="calcTrip()"></div>
+          <div class="field"><label>Mileage (KM/L)</label><input type="text" id="mileage" class="auto-box" readonly></div>
+        </div>
+
+        <div class="sec-lbl">3. Freight & Payment (வாடகை & பாக்கி)</div>
+        <div class="grid-3">
+          <div class="field"><label>மொத்த வாடகை (₹) *</label><input type="number" id="freightAmount" oninput="calcTrip()" required></div>
+          <div class="field"><label>Advance / வரவு (₹)</label><input type="number" id="advanceReceived" oninput="calcTrip()"></div>
+          <div class="field"><label>வரவேண்டிய பாக்கி (₹)</label><input type="number" id="balanceDue" class="auto-box" readonly></div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Payment Status</label>
+            <select id="paymentStatus">
+              <option value="Pending">Pending (பாக்கி)</option>
+              <option value="Partial">Partial (பாதி வரவு)</option>
+              <option value="Paid">Paid (முழு வரவு)</option>
+            </select>
+          </div>
+          <div class="field"><label>Payment Date</label><input type="date" id="paymentDate"></div>
+        </div>
+
+        <div class="sec-lbl">4. Expenses & Net Profit</div>
+        <div class="grid-3">
+          <div class="field"><label>FASTag / Toll (₹)</label><input type="number" id="tollCost" oninput="calcTrip()"></div>
+          <div class="field"><label>Broker Comm (₹)</label><input type="number" id="brokerCommission" oninput="calcTrip()"></div>
+          <div class="field"><label>RTO / Other (₹)</label><input type="number" id="otherExpenses" oninput="calcTrip()"></div>
+        </div>
+
         <div class="grid-3">
           <div class="field">
-            <label>Start KM (Opt)</label>
-            <input type="number" id="startKm" step="0.1" placeholder="Optional" oninput="handleKmInput()">
+            <label>Salary Mode</label>
+            <select id="salaryMode" onchange="toggleSalaryMode()">
+              <option value="percent">% Auto (சதவீதம்)</option>
+              <option value="fixed">₹ Fixed (நேரடி சம்பளம்)</option>
+            </select>
+          </div>
+          <div class="field" id="salaryPctBox">
+            <label>Driver %</label>
+            <input type="number" id="driverPercent" value="20" oninput="calcTrip()">
           </div>
           <div class="field">
-            <label>End KM (Opt)</label>
-            <input type="number" id="endKm" step="0.1" placeholder="Optional" oninput="handleKmInput()">
-          </div>
-          <div class="field">
-            <label>Total KM *</label>
-            <input type="number" id="totalKm" step="0.1" placeholder="Direct KM" oninput="calcValues()">
-          </div>
-        </div>
-
-        <div class="grid-3">
-          <div class="field">
-            <label>Diesel Liters (Opt)</label>
-            <input type="number" id="dieselLiters" step="0.01" placeholder="Optional" oninput="handleDieselInput()">
-          </div>
-          <div class="field">
-            <label>1L விலை (₹) (Opt)</label>
-            <input type="number" id="dieselRate" step="0.01" value="94" oninput="handleDieselInput()">
-          </div>
-          <div class="field">
-            <label>Total Diesel Cost (₹)</label>
-            <input type="number" id="dieselCost" placeholder="Direct ₹" oninput="calcValues()">
-          </div>
-        </div>
-        <div class="field">
-          <label>Calculated Mileage (KM/L)</label>
-          <input type="text" id="mileage" class="auto-box" readonly value="0.00">
-        </div>
-
-        <div class="sec-lbl">3. Freight, Commission & Driver Batta (16% Auto)</div>
-        <div class="grid-2">
-          <div class="field">
-            <label>Total Freight / வாடகை (₹) *</label>
-            <input type="number" id="totalAmount" placeholder="0" oninput="handleFreightChange()" required>
-          </div>
-          <div class="field">
-            <label>Transport / Broker Commission (₹)</label>
-            <input type="number" id="commissionAmount" placeholder="0" oninput="calcValues()">
+            <label>Driver Salary (₹)</label>
+            <input type="number" id="driverSalary" class="auto-box" readonly oninput="calcTrip()">
           </div>
         </div>
 
         <div class="grid-2">
-          <div class="field">
-            <label>Net Receivable Rent (வாடகை - கமிஷன்)</label>
-            <input type="number" id="netReceivable" class="auto-box" readonly value="0">
-          </div>
-          <div class="field">
-            <label>Received from Party/Trans (₹) *</label>
-            <input type="number" id="receivedAmount" placeholder="0" oninput="calcValues()" required>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label>Driver Salary / Batta (16% Auto ₹)</label>
-            <input type="number" id="driverBatta" placeholder="0" oninput="calcValues()">
-            <div class="hint-txt">மொத்த வாடகையில் 16% தானாகக் கணக்கிடப்படும்</div>
-          </div>
-          <div class="field">
-            <label>Driver Advance Paid (டிரைவர் அட்வான்ஸ் ₹)</label>
-            <input type="number" id="driverAdvance" placeholder="0" oninput="calcValues()">
-            <div class="hint-txt">இந்த ட்ரிப்பில் டிரைவருக்குக் கொடுத்த அட்வான்ஸ்</div>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label>Toll / Unloading (₹)</label>
-            <input type="number" id="tollExpense" placeholder="0" oninput="calcValues()">
-          </div>
-          <div class="field">
-            <label>Permit & RTO Expenses (₹)</label>
-            <input type="number" id="permitRtoExpense" placeholder="0" oninput="calcValues()">
-          </div>
-        </div>
-
-        <div class="sec-lbl">4. Final Balance & Net Profit</div>
-        <div class="grid-2">
-          <div class="field">
-            <label>Party Balance Due (பாக்கி ₹)</label>
-            <input type="number" id="pendingBalance" class="auto-box" readonly value="0">
-          </div>
-          <div class="field">
-            <label>Net Profit (நிகர லாபம் ₹)</label>
-            <input type="number" id="netProfit" class="profit-box" readonly value="0">
-          </div>
-        </div>
-
-        <div class="field">
-          <label>Trip / Delivery Status</label>
-          <select id="courierStatus">
-            <option value="In Transit">🚚 In Transit</option>
-            <option value="Delivered">✅ Settled / Delivered</option>
-            <option value="Pending">⏳ POD / Payment Due</option>
-          </select>
+          <div class="field"><label>நிகர லாபம் (Net Profit ₹)</label><input type="number" id="netProfit" class="profit-box" readonly></div>
+          <div class="field"><label>Notes / Remarks</label><input type="text" id="notes" placeholder="Optional notes"></div>
         </div>
 
         <div class="btn-row">
-          <button type="submit" class="btn btn-navy">💾 Save Trip</button>
-          <button type="button" class="btn btn-light" onclick="resetForm()">Clear</button>
+          <button type="submit" class="btn btn-navy" id="submitBtn">💾 Save Trip</button>
+          <button type="button" class="btn btn-light" onclick="goMainTab('khata')">Cancel</button>
         </div>
       </form>
     </div>
   </section>
-  <!-- ==================== 4. DRIVER KHATA & SALARY LEDGER ==================== -->
+  <!-- ==================== 4. PARTY DIRECTORY / LEDGER ==================== -->
+  <section id="view-directory" class="hidden">
+    <div class="sub-header">
+      <div class="back-title">
+        <button class="back-btn" onclick="goMainTab('khata')">←</button>
+        <h2>Party Khata (பார்ட்டி கணக்கு)</h2>
+      </div>
+    </div>
+    <input type="text" id="partySearch" class="search-input" placeholder="🔍 Search Party Name..." oninput="renderDirectory()">
+    <div id="partyListContainer"></div>
+  </section>
+
+  <!-- ==================== 5. DRIVER & COMMISSION KHATA ==================== -->
   <section id="view-drivers" class="hidden">
     <div class="sub-header">
       <div class="back-title">
         <button class="back-btn" onclick="goMainTab('khata')">←</button>
-        <h2>Driver Salary & Advance</h2>
+        <h2>Driver Salary Khata</h2>
       </div>
     </div>
-
-    <div class="card">
-      <div class="field" style="margin-bottom:0">
-        <label>டிரைவர் பெயரை செலக்ட் பண்ணுங்க (Select Driver)</label>
-        <select id="driverLedgerSelect" onchange="renderDriverLedger()"></select>
-      </div>
-    </div>
-
-    <div class="rep-banner">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <strong id="drvBannerTitle" style="color:var(--gold)">All Drivers Summary</strong>
-        <span style="font-size:12px" id="drvTripCount">0 Trips</span>
-      </div>
-      <div class="rep-grid">
-        <div class="rep-box"><span>Total Salary (16%)</span><strong id="drvTotSal">₹0</strong></div>
-        <div class="rep-box"><span>Total Paid / Adv</span><strong id="drvTotPaid" style="color:#86efac">₹0</strong></div>
-        <div class="rep-box"><span>Pending Salary</span><strong id="drvTotDue" style="color:#fca5a5">₹0</strong></div>
-      </div>
-    </div>
-
-    <!-- Extra Direct Salary / Advance Payment Box -->
-    <div class="card">
-      <h3 style="margin:0 0 8px;font-size:14px;color:var(--navy)">➕ தனிப்பட்ட சம்பளம் / அட்வான்ஸ் என்ட்ரி (Direct Payment)</h3>
-      <p style="font-size:11px;color:var(--muted);margin:0 0 10px">ட்ரிப் இல்லாத நேரத்தில் டிரைவருக்கு மொத்தமாக சம்பளம் அல்லது அட்வான்ஸ் கொடுத்தால் இங்கே என்ட்ரி செய்யலாம்.</p>
-      <div class="grid-3">
-        <div class="field"><label>Date</label><input type="date" id="drvPayDate"></div>
-        <div class="field"><label>Driver Name</label><input type="text" id="drvPayName" list="driverList" placeholder="Driver"></div>
-        <div class="field"><label>Amount Paid (₹)</label><input type="number" id="drvPayAmt" placeholder="0"></div>
-      </div>
-      <div class="grid-2">
-        <div class="field"><label>Note (குறிப்பு)</label><input type="text" id="drvPayNote" placeholder="Ex: Monthly Salary Settlement"></div>
-        <div class="field" style="display:flex;align-items:flex-end">
-          <button type="button" class="btn btn-green" style="padding:10px;font-size:13px" onclick="addDriverDirectPayment()">💾 Add Payment</button>
-        </div>
-      </div>
-    </div>
-
-    <h3 style="font-size:14px;margin:12px 0 8px">Trip-wise Salary & Advance Details</h3>
-    <div id="driverLedgerList"></div>
+    <div id="driverListContainer"></div>
   </section>
 
-  <!-- ==================== 5. COMMISSION LEDGER VIEW ==================== -->
   <section id="view-commissions" class="hidden">
     <div class="sub-header">
       <div class="back-title">
         <button class="back-btn" onclick="goMainTab('khata')">←</button>
-        <h2>Commission Report</h2>
+        <h2>Broker / Transport Commission</h2>
       </div>
     </div>
-
-    <div class="card">
-      <div class="field" style="margin-bottom:0">
-        <label>Transport / Broker Filter</label>
-        <select id="commBrokerSelect" onchange="renderCommissionLedger()">
-          <option value="all">All Transports / Brokers</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="rep-banner">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <strong style="color:var(--gold)">Total Commission Paid</strong>
-        <span style="font-size:12px" id="commTripCount">0 Trips</span>
-      </div>
-      <div class="rep-grid">
-        <div class="rep-box"><span>Gross Rent</span><strong id="commGross">₹0</strong></div>
-        <div class="rep-box"><span>Total Commission</span><strong id="commTotal" style="color:#fca5a5">₹0</strong></div>
-        <div class="rep-box"><span>Net Rent Received</span><strong id="commNet" style="color:#86efac">₹0</strong></div>
-      </div>
-    </div>
-
     <div id="commissionListContainer"></div>
   </section>
 
-  <!-- ==================== 6. EDITABLE TRANSPORT PROFILE & LOGO ==================== -->
-  <section id="view-profile" class="hidden">
-    <div class="sub-header">
-      <div class="back-title">
-        <button class="back-btn" onclick="goMainTab('khata')">←</button>
-        <h2>Transport Profile & Logo</h2>
-      </div>
-    </div>
-
-    <div class="card">
-      <p style="font-size:12px;color:var(--muted);margin-top:0">இங்கே மாற்றும் பெயர், முகவரி மற்றும் லோகோ உங்கள் ஆப் முகப்பிலும், PDF இன்வாய்ஸ் பில்லிலும் (Watermark உட்பட) தானாக அப்டேட் ஆகும்.</p>
-      
-      <div class="field">
-        <label>Transport / Company Name *</label>
-        <input type="text" id="profName" placeholder="Tamil Dhesam Transport">
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <label>Default Truck Number</label>
-          <input type="text" id="profVehicle" placeholder="TN 13 Z 1647" style="text-transform:uppercase">
-        </div>
-        <div class="field">
-          <label>Default Driver Name</label>
-          <input type="text" id="profDriver" placeholder="Munish">
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <label>Owner / Office Phone</label>
-          <input type="tel" id="profPhone" placeholder="+91 7401334842">
-        </div>
-        <div class="field">
-          <label>Your GST Number (Optional)</label>
-          <input type="text" id="profGst" placeholder="Optional" style="text-transform:uppercase">
-        </div>
-      </div>
-      <div class="field">
-        <label>Office Address (For Invoice Header)</label>
-        <textarea id="profAddress" rows="2" placeholder="Melapudi Village, Pallipet Taluk, Thiruvallur Dist., Tamil Nadu - 631207"></textarea>
-      </div>
-      <div class="field">
-        <label>Upload Transport Logo (For App & PDF Invoice Watermark)</label>
-        <input type="file" id="profLogoInput" accept="image/*" onchange="handleLogoUpload(event)">
-        <div id="profLogoPreviewBox" style="margin-top:8px;display:flex;align-items:center;gap:10px"></div>
-      </div>
-
-      <div class="btn-row">
-        <button type="button" class="btn btn-navy" onclick="saveProfile()">💾 Save Profile & Logo</button>
-        <button type="button" class="btn btn-light" onclick="removeLogo()">Remove Logo</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== 7. TOOLS TAB ==================== -->
-  <section id="view-tools" class="hidden">
-    <h2 style="margin:0 0 12px;font-size:17px">Transport Tools</h2>
-    <div class="tools-grid">
-      <div class="tool-card" onclick="toggleToolBox('calcTool')">
-        <div class="tool-ico">🧮</div>
-        <h4>Trip Cost Calculator</h4>
-        <p>Diesel, KM & Profit estimate</p>
-      </div>
-      <div class="tool-card" onclick="toggleToolBox('docTool')">
-        <div class="tool-ico">📁</div>
-        <h4>Truck Documents</h4>
-        <p>FC, Insurance & Permit dates</p>
-      </div>
-      <div class="tool-card" onclick="openView('reports')">
-        <div class="tool-ico">📊</div>
-        <h4>Profit & Diesel Report</h4>
-        <p>Filter by Vehicle / Driver</p>
-      </div>
-      <div class="tool-card" onclick="shareBusinessCard()">
-        <div class="tool-ico">🪪</div>
-        <h4>Business Card</h4>
-        <p>Share Transport info on WA</p>
-      </div>
-    </div>
-
-    <!-- Trip Cost Calculator Box -->
-    <div id="calcTool" class="card" style="margin-top:14px">
-      <h3 style="margin:0 0 10px;font-size:15px">🧮 Quick Trip Cost Estimator</h3>
-      <div class="grid-2">
-        <div class="field"><label>Total Distance (KM)</label><input type="number" id="tcKm" placeholder="500" oninput="runQuickCalc()"></div>
-        <div class="field"><label>Expected Mileage (KM/L)</label><input type="number" id="tcMil" value="12" oninput="runQuickCalc()"></div>
-      </div>
-      <div class="grid-2">
-        <div class="field"><label>Diesel Price (₹/L)</label><input type="number" id="tcRate" value="94" oninput="runQuickCalc()"></div>
-        <div class="field"><label>Toll + Permit + Misc (₹)</label><input type="number" id="tcMisc" placeholder="1500" oninput="runQuickCalc()"></div>
-      </div>
-      <div class="field"><label>Quote Freight to Customer (₹)</label><input type="number" id="tcQuote" placeholder="14000" oninput="runQuickCalc()"></div>
-      <div style="background:#f8fafc;padding:12px;border-radius:10px;border:1px solid var(--line);font-size:13px">
-        <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>Est. Diesel Needed:</span><strong id="tcResLiters">0 L (₹0)</strong></div>
-        <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>Driver Salary (16%):</span><strong id="tcResDrv">₹0</strong></div>
-        <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>Total Trip Cost:</span><strong id="tcResCost" style="color:var(--red)">₹0</strong></div>
-        <div style="display:flex;justify-content:space-between;font-size:15px;border-top:1px dashed var(--line);padding-top:6px"><span>Estimated Profit:</span><strong id="tcResProfit" style="color:var(--green)">₹0</strong></div>
-      </div>
-    </div>
-
-    <!-- Truck Documents & Reminders Box -->
-    <div id="docTool" class="card hidden" style="margin-top:14px">
-      <h3 style="margin:0 0 10px;font-size:15px">📁 Truck Document Reminders</h3>
-      <div class="grid-2">
-        <div class="field"><label>Fitness Certificate (FC) Expiry</label><input type="date" id="docFC" onchange="saveDocs()"></div>
-        <div class="field"><label>Insurance Expiry</label><input type="date" id="docIns" onchange="saveDocs()"></div>
-      </div>
-      <div class="grid-2">
-        <div class="field"><label>National / State Permit</label><input type="date" id="docPermit" onchange="saveDocs()"></div>
-        <div class="field"><label>PUC / Emission Expiry</label><input type="date" id="docPUC" onchange="saveDocs()"></div>
-      </div>
-      <p style="font-size:11.5px;color:var(--green);margin:4px 0 0" id="docSavedMsg">Auto-saved on your device.</p>
-    </div>
-  </section>
-
-  <!-- ==================== 8. DIRECTORY (PARTY KHATA) ==================== -->
-  <section id="view-directory" class="hidden">
-    <div class="sub-header">
-      <h2>Parties / Customers</h2>
-      <span class="pill-btn" id="dirTotalBal">Total Due: ₹0</span>
-    </div>
-    <input type="text" id="partySearch" class="search-input" placeholder="🔍 Search Party Name..." oninput="renderDirectory()">
-    <div id="directoryList"></div>
-  </section>
-
-  <!-- ==================== 9. REPORTS & FILTER VIEW ==================== -->
+  <!-- ==================== 6. REPORTS & ANALYTICS ==================== -->
   <section id="view-reports" class="hidden">
     <div class="sub-header">
       <div class="back-title">
         <button class="back-btn" onclick="goMainTab('khata')">←</button>
-        <h2>Balance & Profit Reports</h2>
+        <h2>Balance & Expense Report</h2>
       </div>
-      <button class="pill-btn gold" onclick="downloadFilteredExcel()">📥 Excel</button>
+      <button class="pill-btn gold" onclick="exportCSV(trips, 'TD_Full_Report')">📥 Excel</button>
     </div>
+    <div id="reportContainer"></div>
+  </section>
 
+  <!-- ==================== 7. TOOLS TAB ==================== -->
+  <section id="view-tools" class="hidden">
+    <div class="sub-header">
+      <div class="back-title">
+        <h2>Transport Tools</h2>
+      </div>
+    </div>
+    <div class="tools-grid">
+      <div class="tool-card" onclick="openView('profile')">
+        <div class="tool-ico">🏢</div>
+        <h4>Company Profile & Logo</h4>
+        <p>Edit Name, GST, Bank & Watermark</p>
+      </div>
+      <div class="tool-card" onclick="downloadBackup()">
+        <div class="tool-ico">💾</div>
+        <h4>Full JSON Backup</h4>
+        <p>Save all trips safely to phone</p>
+      </div>
+      <div class="tool-card" onclick="document.getElementById('restoreInput').click()">
+        <div class="tool-ico">📂</div>
+        <h4>Restore Data</h4>
+        <p>Load trips from backup file</p>
+      </div>
+      <div class="tool-card" onclick="exportCSV(trips, 'Tamil_Dhesam_Trips')">
+        <div class="tool-ico">📊</div>
+        <h4>Export Excel (CSV)</h4>
+        <p>Download complete trip sheet</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 8. PROFILE & LOGO SETTINGS ==================== -->
+  <section id="view-profile" class="hidden">
+    <div class="sub-header">
+      <div class="back-title">
+        <button class="back-btn" onclick="goMainTab('khata')">←</button>
+        <h2>Transport Profile & Invoice Setup</h2>
+      </div>
+    </div>
     <div class="card">
-      <div class="grid-2">
-        <div class="field">
-          <label>Filter By</label>
-          <select id="filterCategory" onchange="populateFilterValues()">
-            <option value="all">All Records</option>
-            <option value="customer">👤 Party / Customer</option>
-            <option value="broker">🤝 Transport / Broker</option>
-            <option value="vehicle">🚛 Truck Number</option>
-            <option value="driver">👨‍✈️ Driver Name</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Select Name / No</label>
-          <select id="filterValue" onchange="generateReport()">
-            <option value="all">All</option>
-          </select>
-        </div>
+      <div class="field">
+        <label>Company / Transport Name</label>
+        <input type="text" id="profName" placeholder="Tamil Dhesam Transport">
       </div>
-
       <div class="grid-2">
-        <div class="field">
-          <label>Period</label>
-          <select id="dateRangeType" onchange="handleDateRangeChange()">
-            <option value="all">All Time</option>
-            <option value="1m">This Month</option>
-            <option value="2m">Last 2 Months</option>
-            <option value="custom">Custom Dates</option>
-          </select>
-        </div>
-        <div class="field" style="display:flex;align-items:flex-end">
-          <button type="button" class="btn btn-green" style="padding:10px;font-size:12.5px" onclick="openCombinedInvoice()">🧾 Generate Party Invoice</button>
-        </div>
+        <div class="field"><label>Owner / Driver Name</label><input type="text" id="profOwner" placeholder="Munish"></div>
+        <div class="field"><label>Default Vehicle No</label><input type="text" id="profVehicle" placeholder="TN 13 Z 1647"></div>
       </div>
-
-      <div id="customDateBox" class="grid-2 hidden">
-        <div class="field"><label>From</label><input type="date" id="fromDate" onchange="generateReport()"></div>
-        <div class="field"><label>To</label><input type="date" id="toDate" onchange="generateReport()"></div>
+      <div class="grid-2">
+        <div class="field"><label>Mobile Number</label><input type="tel" id="profPhone" placeholder="Phone Number"></div>
+        <div class="field"><label>GST / PAN (Optional)</label><input type="text" id="profGst" placeholder="Optional"></div>
+      </div>
+      <div class="field">
+        <label>Office Address (For Invoice)</label>
+        <input type="text" id="profAddress" placeholder="Chennai / Thiruvallur, Tamil Nadu">
+      </div>
+      <div class="field">
+        <label>Bank / UPI Details (Printed on Invoice)</label>
+        <input type="text" id="profBank" placeholder="UPI ID or Bank A/c & IFSC">
+      </div>
+      <div class="field">
+        <label>Upload Company Logo (Watermark & Header)</label>
+        <input type="file" id="profLogoFile" accept="image/*" onchange="handleLogoUpload(event)">
+        <div class="hint-txt">Logo will appear on top header and as watermark inside PDF Invoice.</div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-green" onclick="saveProfile()">✅ Save Profile</button>
+        <button type="button" class="btn btn-light" onclick="removeLogo()">🗑️ Remove Logo</button>
       </div>
     </div>
-
-    <div class="rep-banner">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <strong id="reportTitle" style="color:var(--gold)">All Trips Summary</strong>
-        <span style="font-size:12px" id="repTripsCount">0 Trips</span>
-      </div>
-      <div class="rep-grid">
-        <div class="rep-box"><span>Net Freight</span><strong id="repTotal">₹0</strong></div>
-        <div class="rep-box"><span>Received</span><strong id="repRec" style="color:#86efac">₹0</strong></div>
-        <div class="rep-box"><span>Balance Due</span><strong id="repPen" style="color:#fca5a5">₹0</strong></div>
-        <div class="rep-box"><span>Total KM</span><strong id="repKm">0 km</strong></div>
-        <div class="rep-box"><span>All Expenses</span><strong id="repExp">₹0</strong></div>
-        <div class="rep-box"><span>Net Profit</span><strong id="repProfit" style="color:var(--gold)">₹0</strong></div>
-      </div>
-    </div>
-
-    <div id="reportTripsContainer"></div>
   </section>
 
 </main>
@@ -775,927 +572,439 @@ main{max-width:760px;margin:auto;padding:14px}
     <div class="nav-pill">🏠</div>
     <span>Khata</span>
   </button>
-  <button class="nav-item" id="nav-tools" onclick="goMainTab('tools')">
-    <div class="nav-pill">₹</div>
-    <span>Tools</span>
+  <button class="nav-item" id="nav-trips" onclick="openTripsView('all')">
+    <div class="nav-pill">🚚</div>
+    <span>Trips</span>
   </button>
   <button class="nav-item" id="nav-directory" onclick="goMainTab('directory')">
     <div class="nav-pill">📒</div>
-    <span>Directory</span>
+    <span>Parties</span>
+  </button>
+  <button class="nav-item" id="nav-tools" onclick="goMainTab('tools')">
+    <div class="nav-pill">🧰</div>
+    <span>Tools</span>
   </button>
 </nav>
 
-<!-- TAX INVOICE & ANNEXURE PREVIEW MODAL -->
+<!-- INVOICE PREVIEW MODAL -->
 <div id="invoiceModal" class="modal hidden">
   <div class="modal-box">
     <div class="modal-top no-print">
-      <strong>PDF Invoice Preview</strong>
-      <button onclick="closeInvoice()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer">✕</button>
+      <strong>🧾 Digital Invoice Preview</strong>
+      <button class="pill-btn" onclick="closeInvoice()">✖ Close</button>
     </div>
-
-    <div class="inv-paper" id="invoicePaper"></div>
-
-    <div class="modal-actions no-print" id="invoiceModalActions"></div>
-  </div>
-</div>
-
-<!-- DUAL CONTACT PICKER MODAL (WHATSAPP / CALL) -->
-<div id="contactModal" class="modal hidden">
-  <div class="modal-box" style="max-width:420px;margin-top:15vh">
-    <div class="modal-top">
-      <strong id="contactModalTitle">Select Contact</strong>
-      <button onclick="closeContactModal()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer">✕</button>
+    <div id="invoicePaper" class="inv-paper"></div>
+    <div class="modal-actions no-print">
+      <button class="btn btn-green" onclick="window.print()">🖨️ Print / Save PDF</button>
+      <button class="btn btn-light" onclick="closeInvoice()">Close</button>
     </div>
-    <div style="padding:16px" id="contactModalBody"></div>
   </div>
 </div>
 <script>
-// ==================== DATA & PROFILE INITIALIZATION ====================
-let trips = JSON.parse(localStorage.getItem('td_transport_trips_v3')) || [];
-let driverPayments = JSON.parse(localStorage.getItem('td_driver_payments_v1')) || [];
-let profile = JSON.parse(localStorage.getItem('td_transport_profile_v1')) || {
-  companyName: 'Tamil Dhesam Transport',
-  defaultVehicle: 'TN 13 Z 1647',
-  defaultDriver: 'Munish',
-  phone: '+91 7401334842',
+const STORAGE_KEY = 'td_transport_trips_v1';
+const PROFILE_KEY = 'td_transport_profile_v1';
+
+let trips = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+let profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || JSON.stringify({
+  name: 'Tamil Dhesam Transport',
+  owner: 'Munish',
+  vehicle: 'TN 13 Z 1647',
+  phone: '',
   gst: '',
-  address: 'Melapudi Village, Pallipet Taluk, Thiruvallur Dist., Tamil Nadu - 631207',
+  address: 'Chennai, Tamil Nadu',
+  bank: '',
   logo: ''
-};
+}));
 
-let currentTripFilterMode = 'all';
-let currentReportTrips = [];
+let currentTripFilter = 'all';
 
-document.getElementById('tripDate').valueAsDate = new Date();
-document.getElementById('drvPayDate').valueAsDate = new Date();
-applyProfileUI();
-loadDocs();
-
-// ==================== NAVIGATION ====================
-function hideAllViews() {
-  ['view-khata','view-trips','view-form','view-drivers','view-commissions','view-profile','view-tools','view-directory','view-reports'].forEach(id => {
-    document.getElementById(id).classList.add('hidden');
-  });
+function saveTrips() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(trips));
+  refreshAll();
 }
 
-function goMainTab(tab) {
-  hideAllViews();
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  if (tab === 'khata') {
-    document.getElementById('view-khata').classList.remove('hidden');
-    document.getElementById('nav-khata').classList.add('active');
-    updateDashboard();
-  } else if (tab === 'tools') {
-    document.getElementById('view-tools').classList.remove('hidden');
-    document.getElementById('nav-tools').classList.add('active');
-  } else if (tab === 'directory') {
-    document.getElementById('view-directory').classList.remove('hidden');
-    document.getElementById('nav-directory').classList.add('active');
-    renderDirectory();
+function applyProfileUI() {
+  document.getElementById('hdrCompanyName').textContent = profile.name || 'Tamil Dhesam Transport';
+  document.getElementById('hdrSubText').textContent = (profile.vehicle || 'TN 13 Z 1647') + ' • ⚙️ Edit Profile';
+  const circle = document.getElementById('hdrLogoCircle');
+  if (profile.logo) {
+    circle.innerHTML = `<img src="${profile.logo}" alt="Logo">`;
+  } else {
+    circle.textContent = (profile.name || 'TD').slice(0, 2).toUpperCase();
   }
 }
 
-function openView(viewName) {
-  hideAllViews();
-  document.getElementById('view-' + viewName).classList.remove('hidden');
-  if (viewName === 'reports') populateFilterValues();
-  if (viewName === 'drivers') initDriverLedger();
-  if (viewName === 'commissions') initCommissionLedger();
-  if (viewName === 'profile') loadProfileForm();
+function goMainTab(tab) {
+  document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + tab).classList.remove('hidden');
+  const navBtn = document.getElementById('nav-' + tab);
+  if (navBtn) navBtn.classList.add('active');
+  if (tab === 'directory') renderDirectory();
+  window.scrollTo(0, 0);
 }
 
-function openTripsView(mode) {
-  currentTripFilterMode = mode;
-  document.getElementById('tripsPageTitle').innerText = mode === 'pending' ? 'Unpaid / Pending Trips' : 'My Trips';
-  openView('trips');
+function openView(viewName) {
+  document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+  document.getElementById('view-' + viewName).classList.remove('hidden');
+  if (viewName === 'drivers') renderDrivers();
+  if (viewName === 'commissions') renderCommissions();
+  if (viewName === 'reports') renderReports();
+  if (viewName === 'profile') loadProfileForm();
+  window.scrollTo(0, 0);
+}
+
+function openTripsView(filter = 'all') {
+  currentTripFilter = filter;
+  document.getElementById('tripsPageTitle').textContent = filter === 'pending' ? 'Unpaid / Pending Trips' : 'All Trips';
+  goMainTab('trips');
   renderTripsList();
 }
 
 function openAddTrip() {
-  resetForm();
+  document.getElementById('tripForm').reset();
+  document.getElementById('editIndex').value = '-1';
+  document.getElementById('formHeading').textContent = 'New Trip Entry';
+  document.getElementById('editModeTag').classList.add('hidden');
+  document.getElementById('tripDate').value = new Date().toISOString().split('T')[0];
   document.getElementById('lrNumber').value = 'LRN-' + (101 + trips.length);
+  document.getElementById('vehicleNumber').value = profile.vehicle || 'TN 13 Z 1647';
+  document.getElementById('driverName').value = profile.owner || 'Munish';
+  document.getElementById('salaryMode').value = 'percent';
+  toggleSalaryMode();
+  updateDatalists();
   openView('form');
 }
 
-// ==================== PROFILE & LOGO MANAGEMENT ====================
-function applyProfileUI() {
-  document.getElementById('hdrCompanyName').innerText = profile.companyName || 'Tamil Dhesam Transport';
-  document.getElementById('hdrSubText').innerText = `${profile.defaultVehicle || 'TN 13 Z 1647'} • ⚙️ Edit Profile`;
-  const logoDiv = document.getElementById('hdrLogoCircle');
-  if (profile.logo) {
-    logoDiv.innerHTML = `<img src="${profile.logo}" alt="Logo">`;
+function toggleSalaryMode() {
+  const mode = document.getElementById('salaryMode').value;
+  const pctBox = document.getElementById('salaryPctBox');
+  const salInput = document.getElementById('driverSalary');
+  if (mode === 'fixed') {
+    pctBox.classList.add('hidden');
+    salInput.readOnly = false;
+    salInput.classList.remove('auto-box');
   } else {
-    const initials = (profile.companyName || 'TD').split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
-    logoDiv.innerText = initials || 'TD';
+    pctBox.classList.remove('hidden');
+    salInput.readOnly = true;
+    salInput.classList.add('auto-box');
   }
+  calcTrip();
 }
 
-function loadProfileForm() {
-  document.getElementById('profName').value = profile.companyName || '';
-  document.getElementById('profVehicle').value = profile.defaultVehicle || '';
-  document.getElementById('profDriver').value = profile.defaultDriver || '';
-  document.getElementById('profPhone').value = profile.phone || '';
-  document.getElementById('profGst').value = profile.gst || '';
-  document.getElementById('profAddress').value = profile.address || '';
-  renderLogoPreview();
-}
-
-function handleLogoUpload(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const img = new Image();
-    img.onload = function() {
-      const canvas = document.createElement('canvas');
-      const maxDim = 240;
-      let w = img.width, h = img.height;
-      if (w > h && w > maxDim) { h *= maxDim / w; w = maxDim; }
-      else if (h > maxDim) { w *= maxDim / h; h = maxDim; }
-      canvas.width = w; canvas.height = h;
-      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-      profile.logo = canvas.toDataURL('image/png', 0.85);
-      renderLogoPreview();
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-function renderLogoPreview() {
-  const box = document.getElementById('profLogoPreviewBox');
-  if (profile.logo) {
-    box.innerHTML = `<img src="${profile.logo}" style="width:54px;height:54px;border-radius:10px;object-fit:cover;border:1px solid var(--line)"><span style="font-size:12px;color:var(--green);font-weight:700">✅ Logo Ready for App & Invoice Watermark</span>`;
-  } else {
-    box.innerHTML = `<span style="font-size:11.5px;color:var(--muted)">No custom logo uploaded (Company Name will be used as watermark).</span>`;
-  }
-}
-
-function removeLogo() {
-  profile.logo = '';
-  renderLogoPreview();
-}
-
-function saveProfile() {
-  profile.companyName = document.getElementById('profName').value.trim() || 'Tamil Dhesam Transport';
-  profile.defaultVehicle = document.getElementById('profVehicle').value.trim().toUpperCase() || 'TN 13 Z 1647';
-  profile.defaultDriver = document.getElementById('profDriver').value.trim() || 'Munish';
-  profile.phone = document.getElementById('profPhone').value.trim();
-  profile.gst = document.getElementById('profGst').value.trim().toUpperCase();
-  profile.address = document.getElementById('profAddress').value.trim();
-  localStorage.setItem('td_transport_profile_v1', JSON.stringify(profile));
-  applyProfileUI();
-  alert('Profile & Logo saved successfully!');
-  goMainTab('khata');
-}
-
-// ==================== TRIP CALCULATIONS ====================
-function handleKmInput() {
+function calcTrip() {
   const sKm = parseFloat(document.getElementById('startKm').value) || 0;
   const eKm = parseFloat(document.getElementById('endKm').value) || 0;
-  if (eKm > sKm) {
-    document.getElementById('totalKm').value = (eKm - sKm).toFixed(1);
-  }
-  calcValues();
-}
+  const tKm = eKm > sKm ? (eKm - sKm) : 0;
+  document.getElementById('totalKm').value = tKm;
 
-function handleDieselInput() {
   const liters = parseFloat(document.getElementById('dieselLiters').value) || 0;
-  const rate = parseFloat(document.getElementById('dieselRate').value) || 0;
-  if (liters > 0 && rate > 0) {
-    document.getElementById('dieselCost').value = Math.round(liters * rate);
+  document.getElementById('mileage').value = (tKm > 0 && liters > 0) ? (tKm / liters).toFixed(2) : '';
+
+  const freight = parseFloat(document.getElementById('freightAmount').value) || 0;
+  const adv = parseFloat(document.getElementById('advanceReceived').value) || 0;
+  const bal = Math.max(0, freight - adv);
+  document.getElementById('balanceDue').value = bal;
+
+  if (freight > 0 && document.getElementById('editIndex').value === '-1') {
+    document.getElementById('paymentStatus').value = bal === 0 ? 'Paid' : (adv > 0 ? 'Partial' : 'Pending');
   }
-  calcValues();
-}
 
-function handleFreightChange() {
-  const total = parseFloat(document.getElementById('totalAmount').value) || 0;
-  document.getElementById('driverBatta').value = Math.round(total * 0.16);
-  calcValues();
-}
+  const diesel = parseFloat(document.getElementById('dieselCost').value) || 0;
+  const toll = parseFloat(document.getElementById('tollCost').value) || 0;
+  const comm = parseFloat(document.getElementById('brokerCommission').value) || 0;
+  const other = parseFloat(document.getElementById('otherExpenses').value) || 0;
 
-function calcValues() {
-  const tKm = parseFloat(document.getElementById('totalKm').value) || 0;
-  const liters = parseFloat(document.getElementById('dieselLiters').value) || 0;
-  const dCost = parseFloat(document.getElementById('dieselCost').value) || 0;
-  const batta = parseFloat(document.getElementById('driverBatta').value) || 0;
-  const toll = parseFloat(document.getElementById('tollExpense').value) || 0;
-  const permitRto = parseFloat(document.getElementById('permitRtoExpense').value) || 0;
-  const total = parseFloat(document.getElementById('totalAmount').value) || 0;
-  const comm = parseFloat(document.getElementById('commissionAmount').value) || 0;
-  const rec = parseFloat(document.getElementById('receivedAmount').value) || 0;
+  let salary = 0;
+  if (document.getElementById('salaryMode').value === 'fixed') {
+    salary = parseFloat(document.getElementById('driverSalary').value) || 0;
+  } else {
+    const pct = parseFloat(document.getElementById('driverPercent').value) || 0;
+    salary = Math.round((freight * pct) / 100);
+    document.getElementById('driverSalary').value = salary;
+  }
 
-  const mil = (tKm > 0 && liters > 0) ? (tKm / liters) : 0;
-  const netReceivable = total - comm;
-  const pending = netReceivable - rec;
-  const profit = netReceivable - (dCost + batta + toll + permitRto);
-
-  document.getElementById('mileage').value = mil.toFixed(2);
-  document.getElementById('netReceivable').value = netReceivable;
-  document.getElementById('pendingBalance').value = pending;
+  const profit = freight - (diesel + toll + comm + other + salary);
   document.getElementById('netProfit').value = profit;
 }
 
 document.getElementById('tripForm').addEventListener('submit', function(e) {
   e.preventDefault();
-  calcValues();
-  const editIdx = parseInt(document.getElementById('editIndex').value);
-
-  const tripData = {
-    id: editIdx >= 0 ? trips[editIdx].id : Date.now(),
-    lrNumber: document.getElementById('lrNumber').value.trim() || ('LRN-' + (101 + trips.length)),
-    tripDate: document.getElementById('tripDate').value,
-    transportName: profile.companyName || 'Tamil Dhesam Transport',
+  const idx = parseInt(document.getElementById('editIndex').value, 10);
+  const tripObj = {
+    id: idx >= 0 ? trips[idx].id : Date.now(),
+    date: document.getElementById('tripDate').value,
+    lrNumber: document.getElementById('lrNumber').value.trim(),
     vehicleNumber: document.getElementById('vehicleNumber').value.trim().toUpperCase(),
     driverName: document.getElementById('driverName').value.trim(),
+    route: document.getElementById('route').value.trim(),
     customerName: document.getElementById('customerName').value.trim(),
     customerPhone: document.getElementById('customerPhone').value.trim(),
     brokerName: document.getElementById('brokerName').value.trim(),
     transportPhone: document.getElementById('transportPhone').value.trim(),
     customerAddress: document.getElementById('customerAddress').value.trim(),
-    customerGst: document.getElementById('customerGst').value.trim().toUpperCase(),
-    route: document.getElementById('route').value.trim(),
+    goodsType: document.getElementById('goodsType').value.trim(),
     startKm: parseFloat(document.getElementById('startKm').value) || 0,
     endKm: parseFloat(document.getElementById('endKm').value) || 0,
     totalKm: parseFloat(document.getElementById('totalKm').value) || 0,
     dieselLiters: parseFloat(document.getElementById('dieselLiters').value) || 0,
-    dieselRate: parseFloat(document.getElementById('dieselRate').value) || 0,
-    mileage: parseFloat(document.getElementById('mileage').value) || 0,
     dieselCost: parseFloat(document.getElementById('dieselCost').value) || 0,
-    driverBatta: parseFloat(document.getElementById('driverBatta').value) || 0,
-    driverAdvance: parseFloat(document.getElementById('driverAdvance').value) || 0,
-    tollExpense: parseFloat(document.getElementById('tollExpense').value) || 0,
-    permitRtoExpense: parseFloat(document.getElementById('permitRtoExpense').value) || 0,
-    totalAmount: parseFloat(document.getElementById('totalAmount').value) || 0,
-    commissionAmount: parseFloat(document.getElementById('commissionAmount').value) || 0,
-    netReceivable: parseFloat(document.getElementById('netReceivable').value) || 0,
-    receivedAmount: parseFloat(document.getElementById('receivedAmount').value) || 0,
-    pendingBalance: parseFloat(document.getElementById('pendingBalance').value) || 0,
+    mileage: document.getElementById('mileage').value,
+    freightAmount: parseFloat(document.getElementById('freightAmount').value) || 0,
+    advanceReceived: parseFloat(document.getElementById('advanceReceived').value) || 0,
+    balanceDue: parseFloat(document.getElementById('balanceDue').value) || 0,
+    paymentStatus: document.getElementById('paymentStatus').value,
+    paymentDate: document.getElementById('paymentDate').value,
+    tollCost: parseFloat(document.getElementById('tollCost').value) || 0,
+    brokerCommission: parseFloat(document.getElementById('brokerCommission').value) || 0,
+    otherExpenses: parseFloat(document.getElementById('otherExpenses').value) || 0,
+    salaryMode: document.getElementById('salaryMode').value,
+    driverPercent: parseFloat(document.getElementById('driverPercent').value) || 0,
+    driverSalary: parseFloat(document.getElementById('driverSalary').value) || 0,
     netProfit: parseFloat(document.getElementById('netProfit').value) || 0,
-    courierStatus: document.getElementById('courierStatus').value
+    notes: document.getElementById('notes').value.trim()
   };
 
-  if (editIdx >= 0) {
-    trips[editIdx] = tripData;
-  } else {
-    trips.unshift(tripData);
-  }
+  if (idx >= 0) trips[idx] = tripObj;
+  else trips.unshift(tripObj);
 
-  saveData();
-  resetForm();
+  saveTrips();
   openTripsView('all');
 });
 
-function saveData() {
-  localStorage.setItem('td_transport_trips_v3', JSON.stringify(trips));
-  localStorage.setItem('td_driver_payments_v1', JSON.stringify(driverPayments));
-  updateDashboard();
-  updateDatalists();
-}
-
-function resetForm() {
-  document.getElementById('tripForm').reset();
-  document.getElementById('editIndex').value = '-1';
-  document.getElementById('tripDate').valueAsDate = new Date();
-  document.getElementById('vehicleNumber').value = profile.defaultVehicle || 'TN 13 Z 1647';
-  document.getElementById('driverName').value = profile.defaultDriver || 'Munish';
-  document.getElementById('dieselRate').value = '94';
-  document.getElementById('formHeading').innerText = 'New Trip Entry';
-  document.getElementById('editModeTag').classList.add('hidden');
-  calcValues();
-}
-
 function editTrip(index) {
   const t = trips[index];
+  if (!t) return;
+  openAddTrip();
   document.getElementById('editIndex').value = index;
-  document.getElementById('lrNumber').value = t.lrNumber || ('LRN-' + (101 + index));
-  document.getElementById('tripDate').value = t.tripDate;
-  document.getElementById('vehicleNumber').value = t.vehicleNumber;
-  document.getElementById('driverName').value = t.driverName;
-  document.getElementById('customerName').value = t.customerName;
-  document.getElementById('customerPhone').value = t.customerPhone || '';
-  document.getElementById('brokerName').value = t.brokerName || '';
-  document.getElementById('transportPhone').value = t.transportPhone || '';
-  document.getElementById('customerAddress').value = t.customerAddress || '';
-  document.getElementById('customerGst').value = t.customerGst || '';
-  document.getElementById('route').value = t.route;
-  document.getElementById('startKm').value = t.startKm || '';
-  document.getElementById('endKm').value = t.endKm || '';
-  document.getElementById('totalKm').value = t.totalKm || '';
-  document.getElementById('dieselLiters').value = t.dieselLiters || '';
-  document.getElementById('dieselRate').value = t.dieselRate || 94;
-  document.getElementById('dieselCost').value = t.dieselCost || '';
-  document.getElementById('driverBatta').value = t.driverBatta || 0;
-  document.getElementById('driverAdvance').value = t.driverAdvance || 0;
-  document.getElementById('tollExpense').value = t.tollExpense || 0;
-  document.getElementById('permitRtoExpense').value = t.permitRtoExpense || 0;
-  document.getElementById('totalAmount').value = t.totalAmount || 0;
-  document.getElementById('commissionAmount').value = t.commissionAmount || 0;
-  document.getElementById('receivedAmount').value = t.receivedAmount || 0;
-  document.getElementById('courierStatus').value = t.courierStatus || 'In Transit';
-
-  calcValues();
-  document.getElementById('formHeading').innerText = 'Edit Trip';
+  document.getElementById('formHeading').textContent = 'Edit Trip (' + (t.lrNumber || '') + ')';
   document.getElementById('editModeTag').classList.remove('hidden');
-  openView('form');
-}
 
-function markPaid(index) {
-  if (confirm('Full net payment received-ah mark pannava?')) {
-    const net = Number(trips[index].totalAmount || 0) - Number(trips[index].commissionAmount || 0);
-    trips[index].receivedAmount = net;
-    trips[index].pendingBalance = 0;
-    trips[index].courierStatus = 'Delivered';
-    saveData();
-    renderTripsList();
-  }
+  const fields = ['tripDate:date','lrNumber','vehicleNumber','driverName','route','customerName','customerPhone','brokerName','transportPhone','customerAddress','goodsType','startKm','endKm','dieselLiters','dieselCost','freightAmount','advanceReceived','paymentStatus','paymentDate','tollCost','brokerCommission','otherExpenses','driverPercent','notes'];
+  fields.forEach(f => {
+    const [elId, prop] = f.split(':');
+    document.getElementById(elId).value = t[prop || elId] ?? '';
+  });
+
+  document.getElementById('salaryMode').value = t.salaryMode || 'percent';
+  if (t.salaryMode === 'fixed') document.getElementById('driverSalary').value = t.driverSalary || 0;
+  toggleSalaryMode();
 }
 
 function deleteTrip(index) {
-  if (confirm('Indha trip record-ai delete pannava?')) {
+  if (confirm('இந்த Trip பதிவை நீக்கவா? (Delete this trip?)')) {
     trips.splice(index, 1);
-    saveData();
-    renderTripsList();
+    saveTrips();
   }
 }
 
-function updateDashboard() {
-  let pending = 0, profit = 0, km = 0, unpaidTrips = 0;
-  trips.forEach(t => {
-    pending += Number(t.pendingBalance || 0);
-    profit += Number(t.netProfit || 0);
-    km += Number(t.totalKm || 0);
-    if (Number(t.pendingBalance) > 0) unpaidTrips++;
-  });
-  document.getElementById('dashPending').innerText = '₹' + pending.toLocaleString('en-IN');
-  document.getElementById('dashProfit').innerText = '₹' + profit.toLocaleString('en-IN');
-  document.getElementById('dashKm').innerText = `${trips.length} Trips • ${km.toFixed(0)} KM`;
-  document.getElementById('badgeUnpaid').innerText = unpaidTrips;
+function markPaid(index) {
+  const t = trips[index];
+  if (!t) return;
+  t.advanceReceived = t.freightAmount;
+  t.balanceDue = 0;
+  t.paymentStatus = 'Paid';
+  t.paymentDate = new Date().toISOString().split('T')[0];
+  saveTrips();
 }
-
 function renderTripsList() {
   const q = (document.getElementById('tripSearch').value || '').toLowerCase();
-  const container = document.getElementById('tripsListContainer');
-  container.innerHTML = '';
-
-  const filtered = trips.map((t, idx) => ({...t, origIdx: idx})).filter(t => {
-    if (currentTripFilterMode === 'pending' && Number(t.pendingBalance) <= 0) return false;
-    return (t.customerName + ' ' + (t.brokerName||'') + ' ' + t.vehicleNumber + ' ' + t.route + ' ' + (t.lrNumber||'')).toLowerCase().includes(q);
+  const box = document.getElementById('tripsListContainer');
+  const filtered = trips.map((t, idx) => ({ t, idx })).filter(({ t }) => {
+    if (currentTripFilter === 'pending' && (t.balanceDue <= 0 || t.paymentStatus === 'Paid')) return false;
+    const hay = `${t.customerName} ${t.brokerName} ${t.vehicleNumber} ${t.route} ${t.lrNumber} ${t.date}`.toLowerCase();
+    return hay.includes(q);
   });
 
-  if (filtered.length === 0) {
-    container.innerHTML = '<div class="card" style="text-align:center;color:var(--muted)">No trips found. "+ Add Trip" click panni add pannunga.</div>';
+  if (!filtered.length) {
+    box.innerHTML = `<div class="card" style="text-align:center;color:var(--muted)">No trips found. Tap "+ Add Trip" to create one.</div>`;
     return;
   }
 
-  filtered.forEach(t => {
-    const isDue = Number(t.pendingBalance) > 0;
-    const dotClass = isDue ? 'dot-red' : (t.courierStatus === 'In Transit' ? 'dot-orange' : 'dot-green');
-    const statusText = isDue ? `Due: ₹${Number(t.pendingBalance).toLocaleString('en-IN')}` : (t.courierStatus === 'In Transit' ? 'In Transit' : 'Settled');
-    const commBadge = Number(t.commissionAmount) > 0 ? ` • Comm: ₹${t.commissionAmount}` : '';
-    const brokerTag = t.brokerName ? ` <span style="font-size:11px;color:var(--muted)">(${t.brokerName})</span>` : '';
+  box.innerHTML = filtered.map(({ t, idx }) => {
+    const due = Number(t.balanceDue || 0);
+    const dotClass = due === 0 ? 'dot-green' : (t.advanceReceived > 0 ? 'dot-orange' : 'dot-red');
+    const waPhone = (t.customerPhone || t.transportPhone || '').replace(/\D/g, '');
+    const waText = encodeURIComponent(`*${profile.name}*\nLR: ${t.lrNumber}\nDate: ${t.date}\nRoute: ${t.route}\nVehicle: ${t.vehicleNumber}\nTotal Freight: ₹${t.freightAmount}\nAdvance: ₹${t.advanceReceived}\n*Balance Due: ₹${due}*`);
+    const waLink = waPhone ? `https://wa.me/91${waPhone.slice(-10)}?text=${waText}` : `https://wa.me/?text=${waText}`;
 
-    container.innerHTML += `
+    return `
       <div class="trip-card">
         <div class="tc-top">
           <div>
-            <div class="tc-party">${t.customerName}${brokerTag}</div>
-            <div class="tc-veh">${t.vehicleNumber} • 👨‍✈️ ${t.driverName}</div>
+            <div class="tc-party">${t.customerName} ${t.brokerName ? `(${t.brokerName})` : ''}</div>
+            <div class="tc-veh">🚛 ${t.vehicleNumber} • ${t.date}</div>
           </div>
-          <div class="tc-amt-pill ${isDue ? 'due' : ''}">₹${Number(t.pendingBalance).toLocaleString('en-IN')} ›</div>
+          <div class="tc-amt-pill ${due > 0 ? 'due' : ''}">${due > 0 ? 'Due ₹' + due.toLocaleString('en-IN') : 'Paid ₹' + Number(t.freightAmount).toLocaleString('en-IN')}</div>
         </div>
-        <div class="tc-route">${t.route}</div>
+        <div class="tc-route">📍 ${t.route}</div>
         <div class="tc-meta">
-          <span>📅 ${t.tripDate} • ${t.totalKm} KM${Number(t.mileage)>0 ? ` (${t.mileage} km/l)` : ''}</span>
-          <span>Rent: ₹${t.totalAmount}${commBadge}</span>
-        </div>
-        <div class="tc-bottom">
-          <div class="status-dot"><span class="dot ${dotClass}"></span> ${statusText}</div>
-          <div class="lrn-tag">#${t.lrNumber || 'LRN-' + (101 + t.origIdx)}</div>
-        </div>
-        <div class="tc-actions">
-          <button class="mini-btn" style="background:#dcfce7;color:#15803d" onclick="openSingleInvoice(${t.origIdx})">🧾 PDF</button>
-          <button class="mini-btn" style="background:#e0f2fe;color:#0369a1" onclick="openContactAction(${t.origIdx}, 'wa')">📲 WA</button>
-          <button class="mini-btn" style="background:#eff6ff;color:#1d4ed8" onclick="openContactAction(${t.origIdx}, 'call')">📞 Call</button>
-          ${isDue ? `<button class="mini-btn" style="background:#15803d;color:#fff" onclick="markPaid(${t.origIdx})">✅ Settle</button>` : ''}
-          <button class="mini-btn" style="background:#f1f5f9;color:#334155" onclick="editTrip(${t.origIdx})">✏️</button>
-          <button class="mini-btn" style="background:#fee2e2;color:#dc2626" onclick="deleteTrip(${t.origIdx})">🗑️</button>
-        </div>
-      </div>
-    `;
-  });
-}
-
-function formatWaPhone(raw) {
-  const digits = (raw || '').replace(/\D/g, '');
-  if (!digits) return '';
-  return digits.length === 10 ? '91' + digits : digits;
-}
-
-function buildTripWaMessage(t) {
-  const isDue = Number(t.pendingBalance) > 0;
-  const header = isDue ? '*PAYMENT REMINDER / TRIP RECEIPT*' : '*TRIP RECEIPT - SETTLED*';
-  return encodeURIComponent(
-    `*${(profile.companyName || 'TAMIL DHESAM TRANSPORT').toUpperCase()}*\n` +
-    `${header}\n` +
-    `━━━━━━━━━━━━━━━\n` +
-    `LR No: ${t.lrNumber || '-'}\n` +
-    `Date: ${t.tripDate}\n` +
-    `Vehicle: ${t.vehicleNumber}\n` +
-    `Party: ${t.customerName}\n` +
-    `Route: ${t.route}\n` +
-    `Net Freight: ₹${Number(t.netReceivable ?? t.totalAmount).toLocaleString('en-IN')}\n` +
-    `Received: ₹${Number(t.receivedAmount).toLocaleString('en-IN')}\n` +
-    `*Balance Due: ₹${Number(t.pendingBalance).toLocaleString('en-IN')}*\n` +
-    `━━━━━━━━━━━━━━━\n` +
-    `Contact: ${profile.phone || '+91 7401334842'}`
-  );
-}
-
-function openContactAction(index, type) {
-  const t = trips[index];
-  const contacts = [];
-  if (t.customerPhone) contacts.push({ role: '1. Customer / Party', name: t.customerName, phone: t.customerPhone });
-  if (t.transportPhone) contacts.push({ role: '2. Transport / Broker', name: t.brokerName || 'Transport', phone: t.transportPhone });
-
-  if (contacts.length === 0) {
-    return alert('இந்த ட்ரிப்பில் Customer அல்லது Transport மொபைல் நம்பர் என்ட்ரி செய்யப்படவில்லை.');
-  }
-
-  if (contacts.length === 1) {
-    executeContactAction(contacts[0].phone, type, t);
-    return;
-  }
-
-  document.getElementById('contactModalTitle').innerText = type === 'wa' ? '📲 Select Number for WhatsApp' : '📞 Select Number to Call';
-  const body = document.getElementById('contactModalBody');
-  body.innerHTML = `<p style="font-size:12px;color:var(--muted);margin-top:0">யாருக்கு ${type === 'wa' ? 'WhatsApp மெசேஜ் அனுப்ப' : 'Call செய்ய'} வேண்டும்?</p>`;
-  contacts.forEach(c => {
-    const btn = document.createElement('button');
-    btn.className = 'btn ' + (type === 'wa' ? 'btn-green' : 'btn-blue');
-    btn.style.width = '100%';
-    btn.style.marginBottom = '10px';
-    btn.style.textAlign = 'left';
-    btn.innerHTML = `<div style="font-size:11px;opacity:0.9">${c.role}</div><div style="font-size:15px">${c.name} — ${c.phone}</div>`;
-    btn.onclick = () => {
-      closeContactModal();
-      executeContactAction(c.phone, type, t);
-    };
-    body.appendChild(btn);
-  });
-  document.getElementById('contactModal').classList.remove('hidden');
-}
-
-function executeContactAction(phone, type, t) {
-  if (type === 'call') {
-    window.location.href = `tel:${phone}`;
-  } else {
-    const waNum = formatWaPhone(phone);
-    window.open(`https://wa.me/${waNum}?text=${buildTripWaMessage(t)}`, '_blank');
-  }
-}
-
-function closeContactModal() {
-  document.getElementById('contactModal').classList.add('hidden');
-}
-// ==================== DRIVER SALARY & ADVANCE LEDGER ====================
-function initDriverLedger() {
-  const sel = document.getElementById('driverLedgerSelect');
-  const names = [...new Set([
-    ...trips.map(t => t.driverName),
-    ...driverPayments.map(p => p.driverName)
-  ].filter(Boolean))];
-
-  sel.innerHTML = '<option value="all">All Drivers (மொத்த டிரைவர்கள்)</option>';
-  names.forEach(n => {
-    sel.innerHTML += `<option value="${n}">${n}</option>`;
-  });
-  if (names.length === 1) sel.value = names[0];
-  renderDriverLedger();
-}
-
-function addDriverDirectPayment() {
-  const date = document.getElementById('drvPayDate').value;
-  const driverName = document.getElementById('drvPayName').value.trim();
-  const amount = parseFloat(document.getElementById('drvPayAmt').value) || 0;
-  const note = document.getElementById('drvPayNote').value.trim() || 'Salary / Advance Paid';
-
-  if (!driverName || amount <= 0) return alert('டிரைவர் பெயர் மற்றும் தொகையை (Amount) சரியாகப் போடவும்.');
-
-  driverPayments.unshift({ id: Date.now(), date, driverName, amount, note });
-  saveData();
-  document.getElementById('drvPayAmt').value = '';
-  document.getElementById('drvPayNote').value = '';
-  initDriverLedger();
-  document.getElementById('driverLedgerSelect').value = driverName;
-  renderDriverLedger();
-}
-
-function deleteDriverPayment(id) {
-  if (confirm('இந்த பேமெண்ட் என்ட்ரியை நீக்கவா?')) {
-    driverPayments = driverPayments.filter(p => p.id !== id);
-    saveData();
-    renderDriverLedger();
-  }
-}
-
-function renderDriverLedger() {
-  const selected = document.getElementById('driverLedgerSelect').value;
-  if (selected !== 'all') document.getElementById('drvPayName').value = selected;
-
-  const drvTrips = trips.filter(t => selected === 'all' || t.driverName === selected);
-  const drvExtras = driverPayments.filter(p => selected === 'all' || p.driverName === selected);
-
-  let totalSalary = 0;
-  let tripAdvances = 0;
-  drvTrips.forEach(t => {
-    totalSalary += Number(t.driverBatta || 0);
-    tripAdvances += Number(t.driverAdvance || 0);
-  });
-
-  let extraPaid = 0;
-  drvExtras.forEach(p => { extraPaid += Number(p.amount || 0); });
-
-  const totalPaid = tripAdvances + extraPaid;
-  const pendingSal = totalSalary - totalPaid;
-
-  document.getElementById('drvBannerTitle').innerText = selected === 'all' ? 'All Drivers Account' : `👨‍✈️ ${selected} - Salary Account`;
-  document.getElementById('drvTripCount').innerText = `${drvTrips.length} Trips`;
-  document.getElementById('drvTotSal').innerText = '₹' + totalSalary.toLocaleString('en-IN');
-  document.getElementById('drvTotPaid').innerText = '₹' + totalPaid.toLocaleString('en-IN');
-  document.getElementById('drvTotDue').innerText = '₹' + pendingSal.toLocaleString('en-IN');
-
-  const list = document.getElementById('driverLedgerList');
-  list.innerHTML = '';
-
-  drvExtras.forEach(p => {
-    list.innerHTML += `
-      <div class="trip-card" style="border-left:4px solid var(--green)">
-        <div class="tc-top">
-          <div><div class="tc-party">💵 Direct Payment — ${p.driverName}</div><div style="font-size:12px;color:var(--muted)">${p.date} • ${p.note}</div></div>
-          <div style="text-align:right">
-            <strong style="color:var(--green)">+ ₹${Number(p.amount).toLocaleString('en-IN')} Paid</strong><br>
-            <button style="background:none;border:none;color:var(--red);font-size:11px;cursor:pointer" onclick="deleteDriverPayment(${p.id})">🗑️ Delete</button>
-          </div>
-        </div>
-      </div>
-    `;
-  });
-
-  drvTrips.forEach(t => {
-    const sal = Number(t.driverBatta || 0);
-    const adv = Number(t.driverAdvance || 0);
-    const bal = sal - adv;
-    list.innerHTML += `
-      <div class="trip-card">
-        <div class="tc-top">
-          <div>
-            <div class="tc-party">${t.route} (${t.tripDate})</div>
-            <div class="tc-veh">👨‍✈️ ${t.driverName} • Rent: ₹${t.totalAmount}</div>
-          </div>
-          <div class="tc-amt-pill ${bal > 0 ? 'due' : ''}">Bal: ₹${bal.toLocaleString('en-IN')}</div>
-        </div>
-        <div class="tc-meta" style="border:none;padding:6px 0 0">
-          <span>16% Salary: <strong>₹${sal.toLocaleString('en-IN')}</strong></span>
-          <span style="color:var(--green)">Trip Advance: <strong>₹${adv.toLocaleString('en-IN')}</strong></span>
-        </div>
-      </div>
-    `;
-  });
-
-  if (drvTrips.length === 0 && drvExtras.length === 0) {
-    list.innerHTML = '<div class="card" style="text-align:center;color:var(--muted)">No driver records found.</div>';
-  }
-}
-
-// ==================== COMMISSION LEDGER ====================
-function initCommissionLedger() {
-  const sel = document.getElementById('commBrokerSelect');
-  const brokers = [...new Set(trips.map(t => t.brokerName).filter(Boolean))];
-  sel.innerHTML = '<option value="all">All Transports / Brokers</option>';
-  brokers.forEach(b => {
-    sel.innerHTML += `<option value="${b}">${b}</option>`;
-  });
-  renderCommissionLedger();
-}
-
-function renderCommissionLedger() {
-  const selected = document.getElementById('commBrokerSelect').value;
-  const listData = trips.filter(t => {
-    const hasComm = Number(t.commissionAmount || 0) > 0 || (t.brokerName && t.brokerName.trim() !== '');
-    if (!hasComm) return false;
-    if (selected !== 'all' && t.brokerName !== selected) return false;
-    return true;
-  });
-
-  let gross = 0, comm = 0, net = 0;
-  const cont = document.getElementById('commissionListContainer');
-  cont.innerHTML = '';
-
-  listData.forEach(t => {
-    const g = Number(t.totalAmount || 0);
-    const c = Number(t.commissionAmount || 0);
-    const n = g - c;
-    gross += g; comm += c; net += n;
-
-    cont.innerHTML += `
-      <div class="trip-card">
-        <div class="tc-top">
-          <div>
-            <div class="tc-party">🤝 ${t.brokerName || 'Direct / Unnamed Broker'}</div>
-            <div class="tc-veh">${t.route} (${t.tripDate})</div>
-          </div>
-          <div class="tc-amt-pill due">Comm: ₹${c.toLocaleString('en-IN')}</div>
-        </div>
-        <div class="tc-meta" style="border:none;padding:6px 0 0">
-          <span>Party: ${t.customerName}</span>
-          <span>Gross: ₹${g.toLocaleString('en-IN')} → Net: <strong>₹${n.toLocaleString('en-IN')}</strong></span>
-        </div>
-      </div>
-    `;
-  });
-
-  document.getElementById('commTripCount').innerText = `${listData.length} Trips`;
-  document.getElementById('commGross').innerText = '₹' + gross.toLocaleString('en-IN');
-  document.getElementById('commTotal').innerText = '₹' + comm.toLocaleString('en-IN');
-  document.getElementById('commNet').innerText = '₹' + net.toLocaleString('en-IN');
-
-  if (listData.length === 0) {
-    cont.innerHTML = '<div class="card" style="text-align:center;color:var(--muted)">No commission trips recorded yet.</div>';
-  }
-}
-
-// ==================== DIRECTORY (PARTY KHATA) ====================
-function renderDirectory() {
-  const q = (document.getElementById('partySearch').value || '').toLowerCase();
-  const partyMap = {};
-  let grandDue = 0;
-
-  trips.forEach(t => {
-    const name = t.customerName || 'Unknown';
-    if (!partyMap[name]) partyMap[name] = { name, count: 0, due: 0, phone: t.customerPhone || t.transportPhone };
-    partyMap[name].count++;
-    partyMap[name].due += Number(t.pendingBalance || 0);
-    grandDue += Number(t.pendingBalance || 0);
-  });
-
-  document.getElementById('dirTotalBal').innerText = 'Total Due: ₹' + grandDue.toLocaleString('en-IN');
-  const list = document.getElementById('directoryList');
-  list.innerHTML = '';
-
-  const colors = ['#c2410c','#7e22ce','#dc2626','#15803d','#1d4ed8'];
-  Object.values(partyMap).filter(p => p.name.toLowerCase().includes(q)).forEach((p, i) => {
-    const initials = p.name.substring(0, 2).toUpperCase();
-    const bg = colors[i % colors.length];
-    list.innerHTML += `
-      <div class="party-row" onclick="openPartyTrips('${p.name.replace(/'/g, "\\'")}')">
-        <div class="party-left">
-          <div class="avatar" style="background:${bg}">${initials}</div>
-          <div>
-            <div class="party-name">${p.name}</div>
-            <div class="party-trips">${p.count} Trips • ${p.phone || ''}</div>
-          </div>
-        </div>
-        <div class="party-bal" style="color:${p.due > 0 ? 'var(--red)' : 'var(--ink)'}">₹${p.due.toLocaleString('en-IN')} ›</div>
-      </div>
-    `;
-  });
-}
-
-function openPartyTrips(partyName) {
-  openView('reports');
-  document.getElementById('filterCategory').value = 'customer';
-  populateFilterValues();
-  document.getElementById('filterValue').value = partyName;
-  generateReport();
-}
-
-// ==================== REPORTS ====================
-function populateFilterValues() {
-  const cat = document.getElementById('filterCategory').value;
-  const valSelect = document.getElementById('filterValue');
-  valSelect.innerHTML = '<option value="all">All</option>';
-
-  if (cat !== 'all') {
-    const keyMap = { vehicle: 'vehicleNumber', driver: 'driverName', customer: 'customerName', broker: 'brokerName' };
-    const key = keyMap[cat];
-    const unique = [...new Set(trips.map(t => t[key]).filter(Boolean))];
-    unique.forEach(u => {
-      valSelect.innerHTML += `<option value="${u}">${u}</option>`;
-    });
-  }
-  generateReport();
-}
-
-function handleDateRangeChange() {
-  const type = document.getElementById('dateRangeType').value;
-  document.getElementById('customDateBox').classList.toggle('hidden', type !== 'custom');
-  generateReport();
-}
-
-function generateReport() {
-  const cat = document.getElementById('filterCategory').value;
-  const val = document.getElementById('filterValue').value;
-  const range = document.getElementById('dateRangeType').value;
-  const now = new Date();
-
-  currentReportTrips = trips.filter(t => {
-    if (cat !== 'all' && val !== 'all') {
-      const keyMap = { vehicle: 'vehicleNumber', driver: 'driverName', customer: 'customerName', broker: 'brokerName' };
-      if (t[keyMap[cat]] !== val) return false;
-    }
-    const d = new Date(t.tripDate);
-    if (range === '1m') {
-      if (d.getMonth() !== now.getMonth() || d.getFullYear() !== now.getFullYear()) return false;
-    } else if (range === '2m') {
-      const twoM = new Date();
-      twoM.setMonth(now.getMonth() - 2);
-      if (d < twoM) return false;
-    } else if (range === 'custom') {
-      const f = document.getElementById('fromDate').value;
-      const to = document.getElementById('toDate').value;
-      if (f && t.tripDate < f) return false;
-      if (to && t.tripDate > to) return false;
-    }
-    return true;
-  });
-
-  let tot = 0, rec = 0, pen = 0, km = 0, exp = 0, prof = 0;
-  const cont = document.getElementById('reportTripsContainer');
-  cont.innerHTML = '';
-
-  currentReportTrips.forEach(t => {
-    const netRent = Number(t.totalAmount || 0) - Number(t.commissionAmount || 0);
-    tot += netRent;
-    rec += Number(t.receivedAmount || 0);
-    pen += Number(t.pendingBalance || 0);
-    km += Number(t.totalKm || 0);
-    exp += Number(t.dieselCost || 0) + Number(t.driverBatta || 0) + Number(t.tollExpense || 0) + Number(t.permitRtoExpense || 0);
-    prof += Number(t.netProfit || 0);
-
-    cont.innerHTML += `
-      <div class="trip-card">
-        <div class="tc-top">
-          <div><strong>${t.customerName}</strong> • <span style="color:var(--blue)">${t.vehicleNumber}</span></div>
-          <strong>Net: ₹${netRent}</strong>
-        </div>
-        <div class="tc-route" style="font-size:12.5px">${t.route} (${t.tripDate})</div>
-        <div class="tc-meta" style="border:none;padding:0">
-          <span>Recd: ₹${t.receivedAmount} | Due: ₹${t.pendingBalance}</span>
+          <span>Freight: ₹${t.freightAmount} | Adv: ₹${t.advanceReceived}</span>
           <span style="color:var(--green);font-weight:700">Profit: ₹${t.netProfit}</span>
         </div>
+        <div class="tc-bottom">
+          <div class="status-dot"><span class="dot ${dotClass}"></span>${t.paymentStatus} ${t.totalKm ? `• ${t.totalKm} KM` : ''}</div>
+          <span class="lrn-tag">${t.lrNumber || ''}</span>
+        </div>
+        <div class="tc-actions">
+          <button class="mini-btn" style="background:#dbeafe;color:#1d4ed8" onclick="openInvoice(${idx})">🧾 Bill</button>
+          <a class="mini-btn" style="background:#dcfce7;color:#15803d" href="${waLink}" target="_blank">📲 WA</a>
+          ${due > 0 ? `<button class="mini-btn" style="background:#fef3c7;color:#b45309" onclick="markPaid(${idx})">✅ Paid</button>` : ''}
+          <button class="mini-btn" style="background:#f1f5f9;color:#334155" onclick="editTrip(${idx})">✏️ Edit</button>
+          <button class="mini-btn" style="background:#fee2e2;color:#dc2626" onclick="deleteTrip(${idx})">🗑️</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderDirectory() {
+  const q = (document.getElementById('partySearch').value || '').toLowerCase();
+  const map = {};
+  trips.forEach(t => {
+    const name = t.customerName || 'Unknown Party';
+    if (!map[name]) map[name] = { name, count: 0, freight: 0, due: 0 };
+    map[name].count++;
+    map[name].freight += Number(t.freightAmount || 0);
+    map[name].due += Number(t.balanceDue || 0);
+  });
+  const list = Object.values(map).filter(p => p.name.toLowerCase().includes(q));
+  const box = document.getElementById('partyListContainer');
+  if (!list.length) {
+    box.innerHTML = `<div class="card" style="text-align:center;color:var(--muted)">No parties recorded yet.</div>`;
+    return;
+  }
+  box.innerHTML = list.map(p => `
+    <div class="party-row" onclick="document.getElementById('tripSearch').value='${p.name.replace(/'/g,"\\'")}';openTripsView('all')">
+      <div class="party-left">
+        <div class="avatar" style="background:var(--navy)">${p.name.slice(0,2).toUpperCase()}</div>
+        <div>
+          <div class="party-name">${p.name}</div>
+          <div class="party-trips">${p.count} Trips • Total ₹${p.freight.toLocaleString('en-IN')}</div>
+        </div>
       </div>
-    `;
+      <div class="party-bal" style="color:${p.due > 0 ? 'var(--red)' : 'var(--green)'}">
+        ${p.due > 0 ? '₹' + p.due.toLocaleString('en-IN') : 'Settled'}
+      </div>
+    </div>`).join('');
+}
+
+function renderDrivers() {
+  const map = {};
+  trips.forEach(t => {
+    const d = t.driverName || 'Munish';
+    if (!map[d]) map[d] = { name: d, count: 0, salary: 0, km: 0 };
+    map[d].count++;
+    map[d].salary += Number(t.driverSalary || 0);
+    map[d].km += Number(t.totalKm || 0);
   });
-
-  document.getElementById('reportTitle').innerText = val === 'all' ? 'Summary Report' : `${val} - Report`;
-  document.getElementById('repTripsCount').innerText = `${currentReportTrips.length} Trips`;
-  document.getElementById('repTotal').innerText = '₹' + tot.toLocaleString('en-IN');
-  document.getElementById('repRec').innerText = '₹' + rec.toLocaleString('en-IN');
-  document.getElementById('repPen').innerText = '₹' + pen.toLocaleString('en-IN');
-  document.getElementById('repKm').innerText = km.toFixed(0) + ' km';
-  document.getElementById('repExp').innerText = '₹' + exp.toLocaleString('en-IN');
-  document.getElementById('repProfit').innerText = '₹' + prof.toLocaleString('en-IN');
+  document.getElementById('driverListContainer').innerHTML = Object.values(map).map(d => `
+    <div class="party-row">
+      <div class="party-left">
+        <div class="avatar" style="background:var(--blue)">👨‍✈️</div>
+        <div><div class="party-name">${d.name}</div><div class="party-trips">${d.count} Trips • ${d.km} KM</div></div>
+      </div>
+      <div class="party-bal" style="color:var(--navy)">₹${d.salary.toLocaleString('en-IN')}</div>
+    </div>`).join('') || `<div class="card">No driver records.</div>`;
 }
 
-// ==================== PDF INVOICE WITH WATERMARK, OPTIONAL ADDRESS & GST ====================
-function openSingleInvoice(index) {
-  renderInvoiceModal([trips[index]]);
-}
-
-function openCombinedInvoice() {
-  if (currentReportTrips.length === 0) return alert('No trips in this report to generate invoice.');
-  renderInvoiceModal(currentReportTrips);
-}
-
-function renderInvoiceModal(list) {
-  const first = list[0];
-  const partyName = first.customerName;
-  const custPhone = first.customerPhone;
-  const transPhone = first.transportPhone;
-  const custAddr = first.customerAddress;
-  const custGst = first.customerGst;
-
-  let freightSum = 0, advSum = 0, balSum = 0;
-  let rowsHtml = '';
-
-  list.forEach((t, i) => {
-    const billableRent = Number(t.totalAmount || 0) - Number(t.commissionAmount || 0);
-    freightSum += billableRent;
-    advSum += Number(t.receivedAmount || 0);
-    balSum += Number(t.pendingBalance || 0);
-    rowsHtml += `
-      <tr>
-        <td>${i + 1}</td>
-        <td>${t.lrNumber || ('LRN-' + (101 + i))}</td>
-        <td>${t.tripDate}</td>
-        <td>${t.vehicleNumber}</td>
-        <td>${t.route}</td>
-        <td>₹${billableRent.toLocaleString('en-IN')}</td>
-        <td>₹${Number(t.receivedAmount).toLocaleString('en-IN')}</td>
-        <td><strong>₹${Number(t.pendingBalance).toLocaleString('en-IN')}</strong></td>
-      </tr>
-    `;
+function renderCommissions() {
+  const map = {};
+  trips.forEach(t => {
+    if (!t.brokerName && !t.brokerCommission) return;
+    const b = t.brokerName || 'Direct / Unnamed Broker';
+    if (!map[b]) map[b] = { name: b, count: 0, comm: 0 };
+    map[b].count++;
+    map[b].comm += Number(t.brokerCommission || 0);
   });
+  document.getElementById('commissionListContainer').innerHTML = Object.values(map).map(b => `
+    <div class="party-row">
+      <div class="party-left">
+        <div class="avatar" style="background:var(--orange)">🤝</div>
+        <div><div class="party-name">${b.name}</div><div class="party-trips">${b.count} Trips</div></div>
+      </div>
+      <div class="party-bal" style="color:var(--orange)">₹${b.comm.toLocaleString('en-IN')}</div>
+    </div>`).join('') || `<div class="card">No commission records.</div>`;
+}
 
-  const invNo = 'INV-' + String(Math.floor(100 + Math.random() * 900));
-  const today = new Date().toISOString().split('T')[0];
+function renderReports() {
+  let freight = 0, pending = 0, diesel = 0, toll = 0, salary = 0, comm = 0, other = 0, profit = 0, km = 0;
+  trips.forEach(t => {
+    freight += Number(t.freightAmount || 0);
+    pending += Number(t.balanceDue || 0);
+    diesel += Number(t.dieselCost || 0);
+    toll += Number(t.tollCost || 0);
+    salary += Number(t.driverSalary || 0);
+    comm += Number(t.brokerCommission || 0);
+    other += Number(t.otherExpenses || 0);
+    profit += Number(t.netProfit || 0);
+    km += Number(t.totalKm || 0);
+  });
+  document.getElementById('reportContainer').innerHTML = `
+    <div class="rep-banner">
+      <div style="font-size:12px;opacity:0.85">Overall Business Summary (${trips.length} Trips • ${km} KM)</div>
+      <div class="rep-grid">
+        <div class="rep-box"><span>Total Freight</span><strong>₹${freight.toLocaleString('en-IN')}</strong></div>
+        <div class="rep-box"><span>Party Due</span><strong>₹${pending.toLocaleString('en-IN')}</strong></div>
+        <div class="rep-box"><span>Net Profit</span><strong style="color:#86efac">₹${profit.toLocaleString('en-IN')}</strong></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 class="cat-title">Expense Breakdown (செலவு விவரம்)</h3>
+      <div class="inv-sum-row"><span>⛽ Diesel Cost</span><strong>₹${diesel.toLocaleString('en-IN')}</strong></div>
+      <div class="inv-sum-row"><span>🛣️ FASTag / Toll</span><strong>₹${toll.toLocaleString('en-IN')}</strong></div>
+      <div class="inv-sum-row"><span>👨‍✈️ Driver Salary</span><strong>₹${salary.toLocaleString('en-IN')}</strong></div>
+      <div class="inv-sum-row"><span>🤝 Broker Commission</span><strong>₹${comm.toLocaleString('en-IN')}</strong></div>
+      <div class="inv-sum-row"><span>🧾 RTO & Other</span><strong>₹${other.toLocaleString('en-IN')}</strong></div>
+    </div>`;
+}
 
-  const watermarkHtml = profile.logo
-    ? `<div class="inv-watermark"><img src="${profile.logo}" alt="Watermark"></div>`
-    : `<div class="inv-watermark"><div class="inv-watermark-text">${profile.companyName || 'TAMIL DHESAM TRANSPORT'}</div></div>`;
-
-  const brandLogoHtml = profile.logo
-    ? `<img src="${profile.logo}" class="inv-logo-img" alt="Logo">`
-    : '';
-
-  const phoneLine = [custPhone ? `Customer Ph: ${custPhone}` : '', transPhone ? `Transport Ph: ${transPhone}` : ''].filter(Boolean).join(' • ');
-
+function openInvoice(idx) {
+  const t = trips[idx];
+  if (!t) return;
+  const wm = profile.logo ? `<img src="${profile.logo}">` : `<div class="inv-watermark-text">${profile.name}</div>`;
+  const logoImg = profile.logo ? `<img src="${profile.logo}" class="inv-logo-img">` : '';
   document.getElementById('invoicePaper').innerHTML = `
-    ${watermarkHtml}
+    <div class="inv-watermark">${wm}</div>
     <div class="inv-content">
       <div class="inv-head">
         <div class="inv-brand-wrap">
-          ${brandLogoHtml}
+          ${logoImg}
           <div class="inv-brand">
-            <h2>${profile.companyName || 'Tamil Dhesam Transport'}</h2>
-            <p>${(profile.address || '').replace(/\n/g, '<br>')}<br>Ph: ${profile.phone || '+91 7401334842'}${profile.gst ? ` • GSTIN: <strong>${profile.gst}</strong>` : ''}</p>
+            <h2>${profile.name}</h2>
+            <p>${profile.address || ''}<br>${profile.phone ? 'Ph: ' + profile.phone : ''} ${profile.gst ? '• GST/PAN: ' + profile.gst : ''}</p>
           </div>
         </div>
         <div class="inv-tag">
-          <h3>${custGst || profile.gst ? 'Tax Invoice' : 'Freight Invoice'}</h3>
-          <p>Invoice No: <strong>${invNo}</strong><br>Date: ${today}</p>
+          <h3>FREIGHT INVOICE</h3>
+          <p><strong>No:</strong> ${t.lrNumber || 'INV-' + t.id}<br><strong>Date:</strong> ${t.date}</p>
         </div>
       </div>
-
       <div class="inv-billto">
-        <div>
-          <span style="font-size:10px;color:#64748b;font-weight:700">BILL TO</span><br>
-          <strong style="font-size:14px">${partyName}</strong><br>
-          ${custAddr ? `<span>${custAddr}</span><br>` : ''}
-          ${phoneLine ? `<span>${phoneLine}</span><br>` : ''}
-          ${custGst ? `<span>GSTIN: <strong>${custGst}</strong></span>` : ''}
-        </div>
-        <div style="text-align:right">
-          <span style="font-size:10px;color:#64748b;font-weight:700">TOTAL TRIPS</span><br>
-          <strong style="font-size:15px">${list.length}</strong>
-        </div>
+        <div><strong>Bill To:</strong><br>${t.customerName}<br>${t.customerAddress || ''}<br>${t.customerPhone ? 'Ph: ' + t.customerPhone : ''}</div>
+        <div style="text-align:right"><strong>Vehicle No:</strong> ${t.vehicleNumber}<br><strong>Route:</strong> ${t.route}<br>${t.goodsType ? '<strong>Goods:</strong> ' + t.goodsType : ''}</div>
       </div>
-
-      <h4 style="margin:0 0 6px;color:var(--green)">Annexure - Trip Details</h4>
       <table class="inv-table">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>LR No</th>
-            <th>Date</th>
-            <th>Truck No</th>
-            <th>Route</th>
-            <th>Freight</th>
-            <th>Received</th>
-            <th>Balance</th>
-          </tr>
-        </thead>
-        <tbody>${rowsHtml}</tbody>
+        <thead><tr><th>Description / Route</th><th>Vehicle</th><th>Amount (₹)</th></tr></thead>
+        <tbody>
+          <tr><td>Freight Charges: ${t.route} ${t.goodsType ? '(' + t.goodsType + ')' : ''}</td><td>${t.vehicleNumber}</td><td>₹${Number(t.freightAmount).toLocaleString('en-IN')}</td></tr>
+        </tbody>
       </table>
-
       <div class="inv-totals">
         <div class="inv-words">
-          <strong>Terms & Conditions:</strong><br>
-          1. Goods carried at owner's risk.<br>
-          2. Please clear pending freight balance on delivery.
+          <strong>Bank / Payment Info:</strong><br>${profile.bank || 'Cash / UPI / Bank Transfer'}<br><br>
+          <em>Thank you for your business!</em>
         </div>
         <div class="inv-sum-box">
-          <div class="inv-sum-row green"><span>Total Freight</span><span>₹${freightSum.toLocaleString('en-IN')}</span></div>
-          <div class="inv-sum-row"><span>Received</span><span>₹${advSum.toLocaleString('en-IN')}</span></div>
-          <div class="inv-sum-row" style="font-weight:800;color:var(--red)"><span>Balance Due</span><span>₹${balSum.toLocaleString('en-IN')}</span></div>
+          <div class="inv-sum-row"><span>Total Freight</span><strong>₹${Number(t.freightAmount).toLocaleString('en-IN')}</strong></div>
+          <div class="inv-sum-row"><span>Advance Paid</span><strong>₹${Number(t.advanceReceived).toLocaleString('en-IN')}</strong></div>
+          <div class="inv-sum-row green"><span>Balance Due</span><span>₹${Number(t.balanceDue).toLocaleString('en-IN')}</span></div>
         </div>
       </div>
-
       <div class="inv-footer">
-        <span>Generated by ${profile.companyName || 'Tamil Dhesam Transport'} App</span>
-        <strong style="color:var(--navy)">For ${profile.companyName || 'Tamil Dhesam Transport'}</strong>
+        <div>Driver: ${t.driverName}</div>
+        <div style="text-align:right">For <strong>${profile.name}</strong><br><br>Authorized Signatory</div>
       </div>
-    </div>
-  `;
-
-  const waText = encodeURIComponent(
-    `*${(profile.companyName || 'TAMIL DHESAM TRANSPORT').toUpperCase()}*\nInvoice: ${invNo}\nParty: ${partyName}\nTrips: ${list.length}\nTotal Freight: ₹${freightSum}\nReceived: ₹${advSum}\n*Balance Due: ₹${balSum}*\nThank you for your business!`
-  );
-
-  const actionsDiv = document.getElementById('invoiceModalActions');
-  actionsDiv.innerHTML = `<button class="btn btn-blue" onclick="window.print()">🖨️ Save PDF / Print</button>`;
-
-  if (custPhone) {
-    actionsDiv.innerHTML += `<button class="btn btn-green" onclick="window.open('https://wa.me/${formatWaPhone(custPhone)}?text=${waText}', '_blank')">📲 WA Customer</button>`;
-  }
-  if (transPhone) {
-    actionsDiv.innerHTML += `<button class="btn btn-navy" onclick="window.open('https://wa.me/${formatWaPhone(transPhone)}?text=${waText}', '_blank')">📲 WA Transport</button>`;
-  }
-  if (!custPhone && !transPhone) {
-    actionsDiv.innerHTML += `<button class="btn btn-green" onclick="window.open('https://wa.me/?text=${waText}', '_blank')">📲 Share WA</button>`;
-  }
-
+    </div>`;
   document.getElementById('invoiceModal').classList.remove('hidden');
 }
 
@@ -1703,139 +1012,110 @@ function closeInvoice() {
   document.getElementById('invoiceModal').classList.add('hidden');
 }
 
-// ==================== TOOLS & BACKUP ====================
-function toggleToolBox(id) {
-  document.getElementById('calcTool').classList.add('hidden');
-  document.getElementById('docTool').classList.add('hidden');
-  document.getElementById(id).classList.remove('hidden');
+function loadProfileForm() {
+  document.getElementById('profName').value = profile.name || '';
+  document.getElementById('profOwner').value = profile.owner || '';
+  document.getElementById('profVehicle').value = profile.vehicle || '';
+  document.getElementById('profPhone').value = profile.phone || '';
+  document.getElementById('profGst').value = profile.gst || '';
+  document.getElementById('profAddress').value = profile.address || '';
+  document.getElementById('profBank').value = profile.bank || '';
 }
 
-function runQuickCalc() {
-  const km = parseFloat(document.getElementById('tcKm').value) || 0;
-  const mil = parseFloat(document.getElementById('tcMil').value) || 1;
-  const rate = parseFloat(document.getElementById('tcRate').value) || 0;
-  const misc = parseFloat(document.getElementById('tcMisc').value) || 0;
-  const quote = parseFloat(document.getElementById('tcQuote').value) || 0;
-
-  const liters = km / mil;
-  const dCost = Math.round(liters * rate);
-  const drvSal = Math.round(quote * 0.16);
-  const totCost = dCost + drvSal + misc;
-  const prof = quote - totCost;
-
-  document.getElementById('tcResLiters').innerText = `${liters.toFixed(1)} L (₹${dCost})`;
-  document.getElementById('tcResDrv').innerText = `₹${drvSal.toLocaleString('en-IN')}`;
-  document.getElementById('tcResCost').innerText = `₹${totCost.toLocaleString('en-IN')}`;
-  document.getElementById('tcResProfit').innerText = `₹${prof.toLocaleString('en-IN')}`;
+function handleLogoUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => { profile.logo = ev.target.result; };
+  reader.readAsDataURL(file);
 }
 
-function saveDocs() {
-  const docs = {
-    fc: document.getElementById('docFC').value,
-    ins: document.getElementById('docIns').value,
-    permit: document.getElementById('docPermit').value,
-    puc: document.getElementById('docPUC').value
-  };
-  localStorage.setItem('td_truck_docs', JSON.stringify(docs));
-  document.getElementById('docSavedMsg').innerText = 'Saved on ' + new Date().toLocaleTimeString();
+function removeLogo() {
+  profile.logo = '';
+  saveProfile();
 }
 
-function loadDocs() {
-  const docs = JSON.parse(localStorage.getItem('td_truck_docs'));
-  if (!docs) return;
-  if (docs.fc) document.getElementById('docFC').value = docs.fc;
-  if (docs.ins) document.getElementById('docIns').value = docs.ins;
-  if (docs.permit) document.getElementById('docPermit').value = docs.permit;
-  if (docs.puc) document.getElementById('docPUC').value = docs.puc;
-}
-
-function shareBusinessCard() {
-  const msg = encodeURIComponent(
-    `*${(profile.companyName || 'TAMIL DHESAM TRANSPORT').toUpperCase()}*\n` +
-    `Proprietor: ${profile.defaultDriver || 'Munish'}\n` +
-    `Vehicle: ${profile.defaultVehicle || 'TN 13 Z 1647'}\n` +
-    `Service: All India Interstate Parcel & Full Load Service (TN, KL, KA, MH, GJ, TS, AP)\n` +
-    `Contact / WhatsApp: ${profile.phone || '+91 7401334842'}\n` +
-    `${profile.address || 'Melapudi, Pallipet, Thiruvallur Dist.'}`
-  );
-  window.open(`https://wa.me/?text=${msg}`, '_blank');
-}
-
-function updateDatalists() {
-  const fill = (id, key) => {
-    const dl = document.getElementById(id);
-    dl.innerHTML = '';
-    [...new Set(trips.map(t => t[key]).filter(Boolean))].forEach(v => {
-      dl.innerHTML += `<option value="${v}">`;
-    });
-  };
-  fill('vehicleList', 'vehicleNumber');
-  fill('driverList', 'driverName');
-  fill('customerList', 'customerName');
-  fill('brokerList', 'brokerName');
+function saveProfile() {
+  profile.name = document.getElementById('profName').value.trim() || 'Tamil Dhesam Transport';
+  profile.owner = document.getElementById('profOwner').value.trim();
+  profile.vehicle = document.getElementById('profVehicle').value.trim().toUpperCase();
+  profile.phone = document.getElementById('profPhone').value.trim();
+  profile.gst = document.getElementById('profGst').value.trim();
+  profile.address = document.getElementById('profAddress').value.trim();
+  profile.bank = document.getElementById('profBank').value.trim();
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+  applyProfileUI();
+  alert('Profile Saved!');
+  goMainTab('khata');
 }
 
 function downloadBackup() {
-  const fullBackup = { trips, driverPayments, profile };
-  const blob = new Blob([JSON.stringify(fullBackup, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ profile, trips }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `TamilDhesam_FullBackup_${new Date().toISOString().split('T')[0]}.json`;
+  a.download = `Tamil_Dhesam_Backup_${new Date().toISOString().slice(0,10)}.json`;
   a.click();
 }
 
-function restoreBackup(event) {
-  const file = event.target.files[0];
+function restoreBackup(e) {
+  const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = function(e) {
+  reader.onload = ev => {
     try {
-      const data = JSON.parse(e.target.result);
-      if (Array.isArray(data)) {
-        trips = data;
-      } else if (data && Array.isArray(data.trips)) {
+      const data = JSON.parse(ev.target.result);
+      if (Array.isArray(data)) trips = data;
+      else if (data.trips) {
         trips = data.trips;
-        if (Array.isArray(data.driverPayments)) driverPayments = data.driverPayments;
-        if (data.profile) {
-          profile = { ...profile, ...data.profile };
-          localStorage.setItem('td_transport_profile_v1', JSON.stringify(profile));
-          applyProfileUI();
-        }
+        if (data.profile) { profile = data.profile; localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); }
       }
-      saveData();
-      alert('Backup successfully restored!');
-    } catch (err) {
-      alert('Invalid backup file.');
-    }
+      saveTrips();
+      applyProfileUI();
+      alert('Backup Restored Successfully!');
+    } catch { alert('Invalid Backup File'); }
   };
   reader.readAsText(file);
 }
 
-function downloadFilteredExcel() {
-  exportCSV(currentReportTrips, 'Filtered_Report');
-}
-
-function exportCSV(dataList, filename) {
-  if (!dataList || dataList.length === 0) return alert('No data to export.');
-  const headers = ['LR No','Date','Vehicle','Driver','Customer','Cust Phone','Broker','Trans Phone','Route','Total KM','Diesel L','Mileage','Diesel Cost','Driver Salary (16%)','Driver Advance','Toll','Permit & RTO','Gross Rent','Commission','Net Rent','Received','Balance','Net Profit','Status'];
-  const rows = dataList.map(t => [
-    t.lrNumber||'', t.tripDate, t.vehicleNumber, t.driverName,
-    `"${t.customerName||''}"`, t.customerPhone||'', `"${t.brokerName||''}"`, t.transportPhone||'',
-    `"${t.route}"`, t.totalKm, t.dieselLiters, t.mileage, t.dieselCost,
-    t.driverBatta, t.driverAdvance||0, t.tollExpense, t.permitRtoExpense||0,
-    t.totalAmount, t.commissionAmount||0, (t.totalAmount - (t.commissionAmount||0)),
-    t.receivedAmount, t.pendingBalance, t.netProfit, t.courierStatus
-  ]);
-  const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+function exportCSV(data, filename) {
+  if (!data.length) return alert('No trips to export!');
+  const headers = ['Date','LRN','Vehicle','Driver','Route','Customer','Phone','Broker','KM','DieselCost','Freight','Advance','Balance','Status','Toll','Commission','OtherExp','DriverSalary','NetProfit'];
+  const rows = data.map(t => [t.date,t.lrNumber,t.vehicleNumber,t.driverName,t.route,t.customerName,t.customerPhone,t.brokerName,t.totalKm,t.dieselCost,t.freightAmount,t.advanceReceived,t.balanceDue,t.paymentStatus,t.tollCost,t.brokerCommission,t.otherExpenses,t.driverSalary,t.netProfit].map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(','));
+  const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `${filename}_${new Date().toISOString().split('T')[0]}.csv`;
+  a.download = `${filename}_${new Date().toISOString().slice(0,10)}.csv`;
   a.click();
 }
 
-updateDashboard();
-updateDatalists();
+function updateDatalists() {
+  const fill = (id, vals) => {
+    document.getElementById(id).innerHTML = [...new Set(vals.filter(Boolean))].map(v => `<option value="${v}">`).join('');
+  };
+  fill('vehicleList', trips.map(t => t.vehicleNumber));
+  fill('driverList', trips.map(t => t.driverName));
+  fill('customerList', trips.map(t => t.customerName));
+  fill('brokerList', trips.map(t => t.brokerName));
+}
+
+function refreshAll() {
+  let pending = 0, profit = 0, km = 0, unpaidCount = 0;
+  trips.forEach(t => {
+    const due = Number(t.balanceDue || 0);
+    pending += due;
+    if (due > 0) unpaidCount++;
+    profit += Number(t.netProfit || 0);
+    km += Number(t.totalKm || 0);
+  });
+  document.getElementById('dashPending').textContent = '₹' + pending.toLocaleString('en-IN');
+  document.getElementById('dashProfit').textContent = '₹' + profit.toLocaleString('en-IN');
+  document.getElementById('dashKm').textContent = `${trips.length} Trips • ${km} KM`;
+  document.getElementById('badgeUnpaid').textContent = unpaidCount;
+  renderTripsList();
+}
+
+applyProfileUI();
+refreshAll();
 </script>
 </body>
 </html>
